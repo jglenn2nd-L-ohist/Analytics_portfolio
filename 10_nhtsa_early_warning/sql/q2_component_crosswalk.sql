@@ -332,11 +332,11 @@ ORDER BY l.family, complaints DESC
 -- lose rows, and how many?
 -- Result: 25 of the 30 matched analysis families are at least 97% V
 -- (all but COMMUNICATION at 99.5% or higher), so a V filter removes
--- almost nothing there. Five are mixed: TIRES (49.6% V, 50.2% T),
--- EQUIPMENT (55.8% V, 44.0% E), CHILD SEAT (29.0% V, 70.8% C),
--- TRAILER HITCHES (85.7% V) and EQUIPMENT ADAPTIVE/MOBILITY (91.5% V).
--- A row-level V filter leaves those five as half-populations. Decide
--- the scope rule after profiling recalls by RCLTYPECD (next step).
+-- almost nothing there. Five are mixed: TIRES (V = 49.6%, T = 50.2%),
+-- EQUIPMENT (V = 55.8%, E = 44.0%), CHILD SEAT (V = 29.0%, C = 70.8%),
+-- TRAILER HITCHES (V = 85.7%) and EQUIPMENT ADAPTIVE/MOBILITY (V = 91.5% ).
+-- A row-level V filter leaves those five as half-populations. Scope
+-- to be determined after profiling recalls by RCLTYPECD (next step).
 SELECT l.family
 ,   c.prod_type
 ,   COUNT(*) AS complaints
@@ -347,4 +347,59 @@ JOIN label_crosswalk l
 WHERE c.ldate BETWEEN '20100101' AND '20261028'
 GROUP BY l.family, c.prod_type
 ORDER BY l.family, complaints DESC
+;
+-- Which recall types are in which families
+-- Result: 
+-- TIRES (V= 61.8%, T= 37.2%), EQUIPMENT (V = 83.8%, E = 15.9%),
+-- CHILD SEAT (V = 33.0%, C = 67.0%), TRAILER HITCHES (V = 85.9%, E = 14.1%),
+-- EQUIPMENT ADAPTIVE/MOBILITY (V= 93.6%, E = 6.4%)
+-- Recalls Table and Complaints table mixes are similar
+SELECT l.family
+,   r.rcltypecd
+,   COUNT(DISTINCT r.campno) AS campaigns 
+,   ROUND(100.0 * COUNT(DISTINCT r.campno) / SUM(COUNT(DISTINCT campno)) OVER (PARTITION BY l.family), 1 ) AS pct_of_family
+FROM recalls r 
+JOIN label_crosswalk l   
+  ON SPLIT_PART(r.compname, ':', 1) = l.label
+GROUP BY l.family
+,   r.rcltypecd  
+ORDER BY l.family
+,   campaigns DESC
+;
+
+-- Recall campaign check - to confirm that each campaign has only 1 rcltypecd
+-- Result:
+-- 0 campaigns with more than 1 RCLTYPECD, ensuring campaign level type percentages are pure
+SELECT campno  
+,    count(DISTINCT rcltypecd) 
+FROM recalls
+GROUP BY  campno 
+HAVING COUNT(DISTINCT rcltypecd) > 1
+;
+
+-- Determine count of compdesc entries including ';'
+-- Result:
+-- 9 entries include ';' (0.0006%)
+SELECT SUM( CASE WHEN CONTAINS(compdesc,';') THEN 1 ELSE 0 END)
+,   COUNT(*)
+FROM complaints 
+WHERE ldate BETWEEN '20100101' AND '20261028' 
+;
+
+-- Determine distinct compdesc component names that include ';'
+-- Result:  SERVICE BRAKES, HYDRAULIC; AUTOHOLD BRAKE SYSTEM/BRAKE HOLD:SOFTWARE
+SELECT compdesc
+,   COUNT(*)
+FROM complaints
+WHERE compdesc LIKE '%;%' AND ldate BETWEEN '20100101' AND '20261028'
+GROUP BY compdesc
+ORDER BY 2 DESC
+;
+
+-- Determine if each row equals a complaint by comparing total rows to distinct complaint id count
+-- Result: totals equal signaling that each complaint is a distinct entry
+SELECT COUNT(*)
+,   COUNT(DISTINCT cmplid)
+FROM complaints 
+WHERE ldate BETWEEN '20100101' AND '20261028'
 ;
