@@ -2,7 +2,7 @@
 
 Author: J. Glenn
 Date: November 2026
-Status: Sections 1, 2, 3 and 5 filled. Sections 4, 6, 7 and 8 are open.
+Status: Sections 1 to 5 filled. Sections 6, 7 and 8 are open.
 Rule: Once decisions are filled in and committed, this file is not edited after results are seen. Changes go in a dated Amendments section at the bottom, with the reason.
 
 ## 1. Question and stakeholder
@@ -18,14 +18,14 @@ Rule: Once decisions are filled in and committed, this file is not edited after 
 ## 3. Scope filters
 - Analysis window (recalls file starts 2010-01-01): complaints received (LDATE) from 2010-01-01 to 2026-10-28 (end of the snapshot), applied in every script. Recalls: the full file (2010-01-01 to 2026-10-27).
 - Recall types in scope (type-code field: vehicle / equipment / child restraint / tire): vehicle only. `RCLTYPECD = 'V'` on recalls and `PROD_TYPE = 'V'` on complaints (accepted 2026-11-29). In scope after all exclusions: 1,377,067 complaints and 13,713 recall campaigns. Removed from the 1,487,417 vehicle complaints in the window: 3,548 with unknown or NULL make, 18 with no component label, 106,138 in the unknown/other component family (7.1%), and 646 in the 8 complaint-only families.
-- Recall initiator split (MFR vs ODI): primary analysis or sensitivity only:
+- Recall initiator split (MFR vs ODI): primary analysis uses all initiators (vehicle campaigns: MFR 12,269, ODI 1,353, OVSC 109). ODI-only is a sensitivity run, not the headline.
 - Thin families (fewer recall campaigns than the others): TRACTION CONTROL SYSTEM (8), INTERIOR LIGHTING (10), COMMUNICATION (11), LANE DEPARTURE (15) and CHILD SEAT (32). These are kept in scope and reported, flagged low-n with campaign counts shown, because they can still matter when the analysis is rerun with newer data.
 
 ## 4. Event definitions
-- Recall event date (report received date, owner notification date, or record creation date):
-- Complaint date used as "received" (LDATE, date received by NHTSA, or DATEA, date added to file):
-- Handling of blank failure dates (110,144 overall, all received before 2010; none in the analysis window):
-- Leakage rule (complaints counted only if received before the cluster's event date):
+- Recall event date (report received date, owner notification date, or record creation date): RCDATE, the Part 573 report received date. It is populated on every row and constant within every campaign (0 of 13,731 campaigns have more than one value). ODATE (date owners were notified) is a sensitivity run: it is missing on 295 campaigns, earlier than RCDATE on 494, and a median 40 days after RCDATE. Source: `sql/q3_event_dates.sql`.
+- Complaint date used as "received" (LDATE, date received by NHTSA, or DATEA, date added to file): LDATE. In scope, DATEA is the same day for 99.8% of complaints and puts only 541 (0.04%) in a different month. The 212,864 rows where the two differ are almost all received before 2010 (210,033); 2,831 are in the window.
+- Handling of blank failure dates (110,144 overall, all received before 2010; none in the analysis window): none in scope (0 of 1,377,067). The failure date is not used as an event date. 13.0% of in-scope complaints were received more than a year after the incident, which is why the received date is used. 11 complaints have an incident date after the received date; they are left as they are.
+- Leakage rule (complaints counted only if received before the cluster's event date): a complaint counts toward a cluster's spike test for month m only if its LDATE is on or before the end of month m. A recall counts as a hit only if its RCDATE falls after the end of month m. Counts are as of the 2026-10-30 download; NHTSA's dictionary says CMPLID is updateable, so a complaint's data can change between downloads.
 
 ## 5. Component crosswalk
 - Complaint component to recall component mapping level (top-level segment or finer): top-level label mapped to 39 families (`label_crosswalk`). 31 families appear on both sides, 8 are complaint-only and excluded, 0 are recall-only. Labels such as ENGINE / ENGINE AND ENGINE COOLING are merged because complaints adopted new-style labels in 2011 to 2012 and recalls kept the old ones.
