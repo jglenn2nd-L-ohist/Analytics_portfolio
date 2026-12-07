@@ -32,7 +32,7 @@ Notes:
 - Row counts are records. `wc -l` reports 154,454 for `FLAT_INV.txt` because its last line has no trailing newline.
 - Recalls and investigations have several rows per event (one per vehicle and component), so count distinct campaign or investigation IDs, not rows.
 - 110,144 complaints (4.9%) have a blank failure date. All of them were received before 2010, so none fall in the 2010-and-later analysis window. The received date (LDATE) is never blank.
-- Complaints carry two record dates: LDATE (field 17) is the date NHTSA received the complaint, and DATEA (field 16) is the date it was added to the file. They differ on 212,864 rows, so the choice of date matters for spike timing.
+- Complaints carry two record dates: LDATE (field 17) is the date NHTSA received the complaint, and DATEA (field 16) is the date it was added to the file. They differ on 212,864 rows, but 210,033 of those were received before 2010 (a backfill). In the analysis window they differ on 2,831 of 1,511,009 rows (0.19%), so the choice has almost no effect on spike timing. The analysis uses LDATE.
 
 ## Known data caveats
 
@@ -44,6 +44,9 @@ Found while profiling the data (Q2). Query: [`sql/q2_component_crosswalk.sql`](.
 - **Complaint IDs are unique.** `CMPLID` has no duplicates in the analysis window, so each row is one complaint.
 - **Recall type.** `RCLTYPECD` is one of V (vehicle), E (equipment), C (child restraint), or T (tire). Each campaign has exactly one type.
 - **Complaint product type.** `PROD_TYPE` is one of V (vehicle), T (tires), E (equipment), or C (child restraint). A few rows are NULL.
+- **Make names are free text.** In vehicle scope, Mercedes-Benz appears as MERCEDES-BENZ, MERCEDES BENZ, MERCEDES-BENz and MERCEDES; small RV, trailer and bus builders also have space or hyphen variants. 1 complaint make name and 3 recall make names carry leading or trailing whitespace. 3,487 vehicle complaints in the window have the make UNKNOWN. Queries: [`sql/q2b_make_names_windowed.sql`](../sql/q2b_make_names_windowed.sql).
+- **Recall dates.** RCDATE (report received) is populated on every row and constant within each campaign. ODATE (owners notified) is blank on 295 of 13,731 vehicle campaigns and earlier than RCDATE on 494. Query: [`sql/q3_event_dates.sql`](../sql/q3_event_dates.sql).
+- **Complaint records can change.** NHTSA's dictionary says CMPLID is an updateable field, so a complaint's data can differ between downloads. Counts here are as of the 2026-10-30 download. 13.0% of in-scope complaints were received more than a year after the incident.
 - **NHTSA system update, May to June 2021.** The complaint dictionary notes that after the update, blank Y/N fields show N, blank numeric fields show 0, and make, model, and component names may reflect changes made over time. Whether this explains any of the label differences above has not been tested.
 
 ## Not used
