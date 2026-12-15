@@ -68,4 +68,4 @@ All tests are applied to the holdout only. Development is used only to choose p 
 - NHTSA investigations (downloaded, not used in this version)
 
 ## Amendments
-(none)
+- 2026-12-14, tuning result (no decision changed). On development, using `sql/q4c_tuning_dev.sql`, the selection criterion in section 6 chose p = 0.1% and r = 1.5: 1,698 scored episodes, 418 hits, precision 24.6%, lift 1.91. All nine (p, r) combinations had at least 100 scored episodes. The holdout will use p = 0.1% and r = 1.5.
