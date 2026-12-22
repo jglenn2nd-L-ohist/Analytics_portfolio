@@ -69,3 +69,9 @@ All tests are applied to the holdout only. Development is used only to choose p 
 
 ## Amendments
 - 2026-12-14, tuning result (no decision changed). On development, using `sql/q4c_tuning_dev.sql`, the selection criterion in section 6 chose p = 0.1% and r = 1.5: 1,698 scored episodes, 418 hits, precision 24.6%, lift 1.91. All nine (p, r) combinations had at least 100 scored episodes. The holdout will use p = 0.1% and r = 1.5.
+- 2026-12-21, definitions added before any holdout result was computed.
+  - Lead time: if more than one recall falls in an episode's horizon, lead time uses the earliest one.
+  - Bootstrap: resample clusters (make x model x family) with replacement from those with at least one scored episode, 2,000 draws, fixed seed 20261221. Family base rates are held fixed. Report 95% percentile intervals for lift and precision. Per-family intervals resample that family's clusters.
+  - Unusable model names (NULL, blank, starting UNKNOWN, or OTHER) are left out of the panel and base rates: 53 scoped complaints, 45 of them in development.
+  - Share of recalls with a prior episode (descriptive): campaigns with RCDATE 2020-01-01 to 2026-09-30. A campaign counts as caught if any of its clusters had a holdout episode whose 12-month horizon contains the RCDATE. Also reported for campaigns with at least one cluster eligible in the prior 12 months.
+  - Volume-only benchmark: each month, flag eligible clusters (t12 >= 5) at or above the 90th percentile of t12 among that month's eligible clusters. Score as episodes under 7.3, and also report cluster-month precision and lift for both this rule and the spike rule.
