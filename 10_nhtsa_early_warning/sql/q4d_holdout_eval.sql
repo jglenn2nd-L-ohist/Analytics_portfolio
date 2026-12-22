@@ -216,7 +216,8 @@ GROUP BY family
 
 
 -- F) Headline: episodes, precision, lift and lead time, both rules.
--- Result: (fill in after run)
+-- Result: spike 1,525 episodes, 337 hits, precision 22.1%, lift 1.81, lead days Q1 66, median 141, Q3 237.
+-- volume 877 episodes, 202 hits, precision 23.0%, lift 1.76, lead days Q1 69, median 158, Q3 269.
 SELECT s.rule
 , COUNT(*) AS episodes
 , SUM(s.hit) AS hits
@@ -235,7 +236,7 @@ ORDER BY s.rule
 
 
 -- G) Month-by-month precision and lift, both rules.
--- Result: (fill in after run)
+-- Result: spike 2,301 flagged months, precision 26.2%, lift 2.12. volume 19,193, precision 22.0%, lift 1.74.
 SELECT f.rule
 , COUNT(*) AS flagged_months
 , ROUND(SUM(m.hit) * 1.0 / COUNT(*), 3) AS prec
@@ -254,7 +255,7 @@ ORDER BY f.rule
 
 
 -- H) Share of recall campaigns with a prior spike episode (RCDATE 2020-01 to 2026-09).
--- Result: (fill in after run)
+-- Result: 325 of 6,047 campaigns (5.4%); of 1,616 testable campaigns, 20.1%.
 WITH rec AS (
     SELECT campno
     , make
