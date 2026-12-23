@@ -10,6 +10,12 @@ The result is a signal-reliability test, not an average lag: precision lift over
 
 ---
 
+## Result
+
+**Informative but not actionable.** On 2019 to 2026 data that was not used for tuning, a complaint spike raised the odds of a recall within 12 months to 1.81 times the family base rate, but only 22 in 100 alerts were followed by one. Use an alert as a reason to watch, not to stock up.
+
+---
+
 ## Analyst Questions
 
 Numbered by dependency order: Q1-Q3 establish that the data supports a valid test (load, crosswalk, event dates). Q4-Q6 are the substantive questions that test makes possible.
@@ -18,16 +24,16 @@ Numbered by dependency order: Q1-Q3 establish that the data supports a valid tes
 |---|----------|--------|
 | Q1 | Do the loaded raw tables reconcile to the source files (row counts, field counts, date ranges)? | Complete |
 | Q2 | Can complaint components be mapped to recall components at a defensible level (the crosswalk)? | Complete |
-| Q3 | Are the event dates and the leakage rule defined so that no complaint filed after a recall is counted? | Complete (rules in spec section 4; enforced when spikes are built in Q4) |
-| Q4 | Which make-model-component clusters show a spike under the pre-registered rule? | Not started |
-| Q5 | How often does a spike precede a recall within 6, 12, and 24 months (precision, lift over base rate), and what share of recalls had a prior spike (sensitivity)? | Not started |
-| Q6 | For true positives, what is the lead-time distribution (median, IQR) by subsystem? | Not started |
+| Q3 | Are the event dates and the leakage rule defined so that a spike only counts recalls filed after it? | Complete |
+| Q4 | Which make-model-component clusters show a spike under the pre-registered rule? | Complete |
+| Q5 | How often does a spike precede a recall within 6, 12, and 24 months (precision, lift over base rate), and what share of recalls had a prior spike (sensitivity)? | Complete |
+| Q6 | For true positives, what is the lead-time distribution (median, IQR) by subsystem? | Complete |
 
-Rules are set in [`docs/rules_spec.md`](docs/rules_spec.md) before any spike or recall result is run. Sections 1 to 5 are recorded: stakeholder and question, grain, scope, event dates, and the component and make-name rules. Sections 6 to 8 (spike definition, outcome match, success criteria) will be filled and committed before any results are run.
+Rules were set in [`docs/rules_spec.md`](docs/rules_spec.md) and committed before the results they govern. Later definitions and results are in its dated Amendments section.
 
 ---
 
-## Findings So Far
+## Findings
 
 ### Q1: Load and reconcile (complete)
 
@@ -86,11 +92,67 @@ Decided and recorded in `rules_spec.md` sections 2, 3, 4 and 5.
 - Make names: UPPER(TRIM()), Mercedes spellings merged, UNKNOWN makes dropped.
 - Recall events are counted as distinct campaigns, dated by RCDATE.
 
-### Open questions
+### Q4: Spike rule (complete)
 
-- Old-style ENGINE AND ENGINE COOLING complaint labels reappear in 2022 to 2025. Their cause is not yet known.
-- NHTSA's 2021 system update may have retroactively relabeled components, and its dictionary says make and model names may also reflect changes over time. Untested.
-- Spike definition, minimum-activity floor, outcome horizon and success criteria (spec sections 6 to 8).
+Queries: [`q4a`](sql/q4a_cluster_month_panel.sql), [`q4b`](sql/q4b_spike_flags_dev.sql), [`q4c`](sql/q4c_tuning_dev.sql).
+
+- **A spike** is a month whose complaint count is improbably high under a Poisson model of the previous 12 months (p = 0.1%) and at least 1.5 times that average. A cluster needs 5 complaints in the previous 12 months to be tested.
+- **Flags are grouped into episodes,** so a run of high months counts as one alert.
+- **p and r were tuned on 2011 to 2018 only:** 1,698 scored episodes, precision 24.6%, lift 1.91.
+
+### Q5: Holdout test, 2019 to 2026 (complete)
+
+Queries: [`q4d`](sql/q4d_holdout_eval.sql), [`q4d_bootstrap.py`](python/q4d_bootstrap.py).
+
+| Test (set before results) | Needed | Got |
+|---|---|---|
+| Lift over family base rate | at least 2.0 | 1.81 (fail) |
+| Lower end of 95% lift interval | above 1.0 | 1.63 (pass; interval 1.63 to 1.99) |
+| Scored episodes | at least 30 | 1,525 (pass) |
+| Precision | at least 30% | 22.1% (fail) |
+| Median lead time | at least 90 days | 141 days (pass) |
+| Lower quartile lead time | at least 30 days | 66 days (pass) |
+
+- **Most recalls had no alert.** 5.4% of recall campaigns from 2020 on had a spike episode in the 12 months before; 20.1% of those with enough complaints to be tested. No alert does not mean no recall is coming.
+- **Against picking the highest-volume models:** by episode, lift is 1.81 for spikes and 1.76 for volume. Month by month it is 2.12 against 1.74. The gap has no interval, so it is not a tested difference.
+- **By horizon:** precision is 13.5% at 6 months, 22.1% at 12 and 34.5% at 24; lift stays under 2.0 (1.91, 1.81, 1.78).
+
+### Q6: Lead time and reliability by family (complete)
+
+Holdout, families with at least 30 scored episodes. Lead time is measured on alerts that were followed by a recall, so it cannot exceed 12 months. The family table is descriptive; only the overall result is the verdict.
+
+| Family | Episodes | Precision | Lift (95% interval) | Median lead, days (quartiles) | Tier |
+|---|---|---|---|---|---|
+| ENGINE | 232 | 16.8% | 1.85 (1.34 to 2.39) | 135 (83 to 257) | Informative but not actionable |
+| ELECTRICAL SYSTEM | 201 | 35.8% | 1.96 (1.53 to 2.42) | 138 (41 to 230) | Informative but not actionable |
+| POWER TRAIN | 145 | 22.8% | 1.55 (0.95 to 2.18) | 159 (52 to 275) | Not reliable |
+| FORWARD COLLISION AVOIDANCE | 127 | 10.2% | 2.59 (1.12 to 4.28) | 166 (66 to 209) | Informative but not actionable |
+| SERVICE BRAKES | 124 | 21.0% | 1.58 (1.01 to 2.20) | 174 (106 to 218) | Informative but not actionable |
+| FUEL | 122 | 31.1% | 2.22 (1.55 to 2.87) | 173 (92 to 250) | Actionable |
+| AIR BAGS | 86 | 31.4% | 1.46 (0.98 to 1.95) | 157 (80 to 224) | Not reliable |
+| STEERING | 83 | 18.1% | 1.79 (0.93 to 2.83) | 150 (85 to 277) | Not reliable |
+| STRUCTURE | 56 | 19.6% | 2.18 (0.87 to 3.57) | 193 (40 to 292) | Not reliable |
+| VISIBILITY | 56 | 12.5% | 1.15 (0.43 to 1.95) | 85 (64 to 136) | Not reliable |
+| EXTERIOR LIGHTING | 50 | 26.0% | 3.05 (1.55 to 4.79) | 159 (115 to 213) | Informative but not actionable |
+| SUSPENSION | 50 | 16.0% | 2.96 (1.23 to 5.04) | 104 (48 to 194) | Informative but not actionable |
+| VEHICLE SPEED CONTROL | 43 | 0.0% | 0.00 (0.00 to 0.00) | n/a (no hits) | Not reliable |
+| BACK OVER PREVENTION | 39 | 66.7% | 1.66 (1.21 to 2.05) | 82 (52 to 218) | Informative but not actionable |
+| LANE DEPARTURE | 35 | 8.6% | 5.03 (0.00 to 10.67) | 70 (70 to 120) | Not reliable |
+
+FUEL is the only family to pass every test. It passes precision narrowly and did not in development, so it is not a headline.
+
+### Sensitivity runs (complete)
+
+Queries: [`q4e`](sql/q4e_sensitivity.sql), [`q4e_sensitivity.py`](python/q4e_sensitivity.py). One setting changes per run.
+
+- **The lower end of the lift interval is above 1.0 in all 11 runs.** Ten give the same verdict (lift 1.35 to 2.45).
+- **The exception is owner notification date (ODATE):** lift 2.49, precision 30.8%. A check made after seeing it showed that all 179 extra hits had a recall already filed by the end of the first flagged month, so they are not advance warning of a filing.
+
+### Limitations
+
+- One recall campaign can cover several models, so clusters are not fully independent and intervals may be somewhat narrow.
+- Some spikes may be reactions to recalls already filed.
+- Old-style ENGINE AND ENGINE COOLING complaint labels reappear in 2022 to 2025, cause unknown. NHTSA may also have relabeled components or names retroactively; untested.
 
 ---
 
@@ -109,10 +171,11 @@ The analysis window is 2010 to October 2026, set by the start of the recalls fil
 
 ## Deliverables
 
-| Deliverable | Description |
-|---|---|
-| One-page brief | Signal-reliability table by subsystem (precision lift, sensitivity, median and IQR lead time) with a plain-language recommendation for a supplier-quality or category manager. |
-| Early-warning dashboard | Tableau Public view of complaint curves with the recall date marked, filtered by make and subsystem. Built from aggregated monthly counts. |
+| Deliverable | Description | Status |
+|---|---|---|
+| Early-warning dashboard | Tableau Public view of complaint curves with alerts and recall filings marked, filtered by make, model and component. Data: [`q5_tableau_export.sql`](sql/q5_tableau_export.sql). | In progress |
+| One-page brief | Reliability by subsystem with a plain-language recommendation for a parts manager. | Not started |
+| Case study | Project write-up. | Not started |
 
 ---
 
@@ -134,7 +197,7 @@ The analysis window is 2010 to October 2026, set by the start of the recalls fil
   docs/              rules_spec.md, q2b_make_names_findings.md
   docs/data_dictionary/   NHTSA field layouts (CMPL.txt, RCL.txt)
   sql/               question-mapped queries (q1_, q2_, ...)
-  python/            reserved, not used so far
+  python/            bootstrap intervals and section 8 tiers
   images/            charts
   deliverables/      one-page brief, dashboard export, case study
 ```
@@ -152,6 +215,20 @@ duckdb data/10_nhtsa.duckdb
 .read sql/q2b_make_names_windowed.sql
 .read sql/q2c_scope_and_sparsity.sql
 .read sql/q3_event_dates.sql
+.read sql/q3b_family_floor_profile.sql
+.read sql/q4a_cluster_month_panel.sql
+.read sql/q4b_spike_flags_dev.sql
+.read sql/q4c_tuning_dev.sql
+.read sql/q4d_holdout_eval.sql
+.read sql/q4e_sensitivity.sql
+.read sql/q5_tableau_export.sql
+```
+
+Then, outside DuckDB, with pandas and NumPy installed:
+
+```
+python python/q4d_bootstrap.py
+python python/q4e_sensitivity.py
 ```
 
 Q1 loads the raw files from `data/raw/`. Q2 builds the `label_crosswalk` and `unmatched_families` tables. Q2c creates the `make_norm` macro and the `c_scope` and `r_scope` views that later queries use, so it must run after Q2.
@@ -160,4 +237,4 @@ Q1 loads the raw files from `data/raw/`. Q2 builds the `label_crosswalk` and `un
 
 ## Status
 
-In progress. Q1, Q2 (with Q2b and Q2c) and Q3 are complete as of 2026-12-06, and spec sections 1 to 5 are recorded. Next: fill spec sections 6 to 8 (spike rule, floor, horizons, success criteria), commit them before any results are run, then Q4.
+Analysis complete as of 2026-12-22 (Q1 to Q6 and the sensitivity runs). Next: Tableau dashboard, one-page brief, case study.
