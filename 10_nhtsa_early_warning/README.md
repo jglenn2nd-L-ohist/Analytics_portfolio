@@ -197,9 +197,9 @@ The analysis window is 2010 to October 2026, set by the start of the recalls fil
   docs/              rules_spec.md, q2b_make_names_findings.md
   docs/data_dictionary/   NHTSA field layouts (CMPL.txt, RCL.txt)
   sql/               question-mapped queries (q1_, q2_, ...)
-  python/            bootstrap intervals and section 8 tiers
-  images/            charts
-  deliverables/      one-page brief, dashboard export, case study
+  python/            bootstrap intervals, section 8 tiers, dashboard table
+  images/            dashboard screenshot and charts
+  deliverables/      one-page brief, case study
 ```
 
 ---
@@ -229,6 +229,7 @@ Then, outside DuckDB, with pandas and NumPy installed:
 ```
 python python/q4d_bootstrap.py
 python python/q4e_sensitivity.py
+python python/q5_reliability_table.py
 ```
 
 Q1 loads the raw files from `data/raw/`. Q2 builds the `label_crosswalk` and `unmatched_families` tables. Q2c creates the `make_norm` macro and the `c_scope` and `r_scope` views that later queries use, so it must run after Q2.
