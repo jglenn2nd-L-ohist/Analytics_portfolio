@@ -104,13 +104,14 @@ plans.
 - [`View Executive Briefing`](./09_quota_model/deliverables/09_quota_model_case_study.pdf)
 - [`View Excel Model`](./09_quota_model/Excel/09_quota_model.xlsx)
 
-### 10 — NHTSA Complaint Surge Early-Warning Test | Signal Reliability 🔄 Dashboard and brief in progress
+### 10 — NHTSA Complaint Surge Early-Warning Test | Signal Reliability 🔄 Brief and case study in progress
 Does a spike in consumer complaints warn of a vehicle recall? Rules set before results,
 tuned on 2011-2018, tested once on 2019-2026.
 
 - 1,377,067 complaints | 13,713 recall campaigns | holdout lift 1.81, precision 22.1% | verdict: informative but not actionable
 - Tools: SQL (DuckDB) · Python · Tableau
 - [`View project`](./10_nhtsa_early_warning/)
+- [`View Tableau Dashboard`](https://public.tableau.com/views/NHTSAComplaintSpikesEarlyWarningTest/Dashboard1)
 
 ---
 
