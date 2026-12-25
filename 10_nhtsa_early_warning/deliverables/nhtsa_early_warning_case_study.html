@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complaint Spikes and Recalls | J. Glenn</title>
+<meta name="description" content="Does a spike in consumer complaints warn of a vehicle recall? A pre-registered test on NHTSA data finds a real signal that is too weak to act on.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Watch, don't stock up. Testing complaint spikes as a recall warning.">
+<meta property="og:description" content="Does a spike in consumer complaints warn of a vehicle recall? A pre-registered test on NHTSA data finds a real signal that is too weak to act on.">
+<meta property="og:url" content="https://jglenn2nd-l-ohist.github.io/Analytics_portfolio/10_nhtsa_early_warning/deliverables/nhtsa_early_warning_case_study.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sheet:    #F5F6F1;
+    --paper:    #FFFFFF;
+    --ink:      #10261A;
+    --ink-2:    #43554A;
+    --grid:     #D9DDD3;
+    --green:    #1E6B45;
+    --green-dk: #134A2F;
+    --green-lt: #DCEBE1;
+    --warn:     #B4530B;
+    --warn-lt:  #FBE9D6;
+    --blue:     #2E75B6;
+    --head: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+    --body: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+    --mono: 'DM Mono', Consolas, monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  body {
+    font-family: var(--body); color: var(--ink); line-height: 1.65; font-size: 17px;
+    background-color: var(--sheet);
+    background-image:
+      linear-gradient(to right, rgba(16,38,26,0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(16,38,26,0.045) 1px, transparent 1px);
+    background-size: 44px 30px;
+  }
+  a { color: var(--green); }
+  a:focus-visible { outline: 3px solid var(--warn); outline-offset: 3px; }
+  strong { font-weight: 600; }
+
+  /* NAV: a formula bar */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+    padding: 0.75rem 2rem; background: var(--green-dk); color: #fff;
+    border-bottom: 4px solid var(--warn);
+  }
+  .nav-brand { font-family: var(--mono); font-size: 0.9rem; white-space: nowrap; text-decoration: none; color: #fff; }
+  .nav-brand .fx { background: rgba(255,255,255,0.14); padding: 0.1rem 0.5rem; margin-right: 0.6rem; font-style: italic; }
+  .nav-links { display: flex; gap: 1.4rem; list-style: none; overflow-x: auto; min-width: 0; }
+  .nav-links a { color: rgba(255,255,255,0.8); text-decoration: none; font-family: var(--mono); font-size: 0.82rem; white-space: nowrap; }
+  .nav-links a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 700px) { nav { padding: 0.7rem 1rem; } .nav-brand .name { display: none; } }
+
+  /* LAYOUT */
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 2rem; }
+  @media (max-width: 640px) { .wrap { padding: 0 1.1rem; } }
+  section { padding: 5rem 0; }
+  section + section { border-top: 1px solid var(--grid); }
+  section[id] { scroll-margin-top: 56px; }
+
+  .phase { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1rem; }
+  .cellref {
+    font-family: var(--mono); font-size: 0.82rem; font-weight: 500; letter-spacing: 0.02em;
+    background: var(--green); color: #fff; padding: 0.25rem 0.55rem;
+  }
+  .phase-name { font-family: var(--mono); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2); }
+  h2 { font-family: var(--head); font-weight: 700; font-size: clamp(1.9rem, 4vw, 2.9rem); line-height: 1.08; letter-spacing: -0.015em; margin-bottom: 0.9rem; max-width: 24ch; }
+  h3 { font-family: var(--head); font-weight: 600; font-size: 1.15rem; margin-bottom: 0.4rem; }
+  .lede { font-size: 1.1rem; color: var(--ink-2); max-width: 64ch; margin-bottom: 2.4rem; }
+  p { margin-bottom: 1.1rem; max-width: 70ch; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--green-lt); padding: 0.05em 0.35em; }
+
+  /* HERO */
+  .hero { padding: 4.5rem 0 4.5rem; }
+  .eyebrow { font-family: var(--mono); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--green); margin-bottom: 1.1rem; }
+  h1 { font-family: var(--head); font-weight: 700; font-size: clamp(3.2rem, 9vw, 7rem); line-height: 0.95; letter-spacing: -0.03em; margin-bottom: 1.6rem; }
+  h1 .second { display: block; color: var(--green); }
+  .hero-sub { font-size: 1.2rem; color: var(--ink-2); max-width: 60ch; margin-bottom: 2rem; }
+  .hero-links { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 2.6rem; }
+  .btn { font-family: var(--mono); font-size: 0.85rem; padding: 0.7rem 1.15rem; text-decoration: none; border: 2px solid var(--green-dk); color: var(--green-dk); background: transparent; }
+  .btn-solid { background: var(--green-dk); color: #fff; }
+  .btn:hover { background: var(--warn); border-color: var(--warn); color: #fff; }
+
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); background: var(--paper); border: 1px solid var(--grid); }
+  .meta-item { padding: 1rem 1.2rem; border-right: 1px solid var(--grid); }
+  .meta-item:last-child { border-right: none; }
+  .meta-item h4 { font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2); margin-bottom: 0.25rem; font-weight: 500; }
+  .meta-item p { font-size: 0.95rem; font-weight: 500; margin: 0; }
+
+  /* KPI CELLS: selected-cell look with a fill handle */
+  .kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 1.2rem; margin-top: 2.4rem; }
+  @media (max-width: 960px) { .kpi-row { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  @media (max-width: 520px) { .kpi-row { grid-template-columns: 1fr; } }
+  .kpi { position: relative; background: var(--paper); border: 2px solid var(--green); padding: 1.1rem 1.1rem 1rem; }
+  .kpi::after { content: ""; position: absolute; right: -6px; bottom: -6px; width: 9px; height: 9px; background: var(--green); border: 2px solid var(--paper); }
+  .kpi.warn { border-color: var(--warn); }
+  .kpi.warn::after { background: var(--warn); }
+  .kpi-ref { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-2); margin-bottom: 0.5rem; }
+  .kpi-num { font-family: var(--head); font-weight: 700; font-size: 2.3rem; line-height: 1; letter-spacing: -0.02em; margin-bottom: 0.45rem; }
+  .kpi.warn .kpi-num { color: var(--warn); }
+  .kpi-lbl { font-size: 0.9rem; color: var(--ink-2); line-height: 1.4; }
+
+  /* PROSE + TABLES */
+  .two-col { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 3rem; align-items: start; }
+  .two-col > * { min-width: 0; }
+  @media (max-width: 900px) { .two-col { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
+  .table-wrap { overflow-x: auto; background: var(--paper); border: 1px solid var(--grid); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+  th, td { padding: 0.6rem 0.9rem; text-align: left; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { background: var(--green-dk); color: #fff; font-family: var(--mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 500; vertical-align: bottom; }
+  td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th.num { white-space: normal; }
+  tbody tr:last-child td { border-bottom: none; }
+  tr.total td { font-weight: 600; background: var(--green-lt); }
+  td.flag { color: var(--warn); font-weight: 600; }
+  .table-note { font-family: var(--mono); font-size: 0.76rem; color: var(--ink-2); margin-top: 0.6rem; }
+
+  .note { background: var(--green-lt); border-left: 4px solid var(--green); padding: 1.1rem 1.3rem; margin: 1.6rem 0; max-width: 70ch; }
+  .note.warn { background: var(--warn-lt); border-left-color: var(--warn); }
+  .note p { margin-bottom: 0; font-size: 0.98rem; }
+  .note h3 { margin-bottom: 0.3rem; }
+
+  /* FIGURES */
+  figure { margin: 2.2rem 0 1.6rem; background: var(--paper); border: 1px solid var(--grid); }
+  figure img { width: 100%; height: auto; display: block; border-bottom: 1px solid var(--grid); }
+  figcaption { padding: 0.85rem 1.1rem; font-family: var(--mono); font-size: 0.8rem; color: var(--ink-2); line-height: 1.5; }
+  figcaption strong { color: var(--ink); font-weight: 500; }
+
+  /* PLAN CARDS */
+  .plans { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1.2rem; margin: 2rem 0; }
+  @media (max-width: 860px) { .plans { grid-template-columns: 1fr; } }
+  .plan { background: var(--paper); border: 1px solid var(--grid); border-top: 6px solid var(--grid); padding: 1.3rem 1.3rem 1.1rem; }
+  .plan.flat { border-top-color: var(--green-dk); }
+  .plan.indexed { border-top-color: var(--blue); outline: 3px solid var(--blue); outline-offset: 3px; }
+  .plan.marginal { border-top-color: #9AA39D; }
+  .plan .tag { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2); margin-bottom: 0.3rem; }
+  .plan.indexed .tag { color: var(--blue); }
+  .plan dl { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 1rem; margin: 0.9rem 0 0.9rem; font-size: 0.93rem; }
+  .plan dt { color: var(--ink-2); }
+  .plan dd { font-family: var(--mono); font-weight: 500; text-align: right; }
+  .plan p { font-size: 0.93rem; margin-bottom: 0; color: var(--ink-2); }
+
+  /* CLOSING */
+  .closing { background: var(--green-dk); color: #fff; text-align: left; border-top: none; }
+  .closing-line { font-family: var(--head); font-weight: 700; font-size: clamp(2rem, 5.5vw, 4rem); line-height: 1.05; letter-spacing: -0.02em; }
+  .closing-line.dim { color: #9EC7AE; }
+  .closing p { margin-top: 1.4rem; color: rgba(255,255,255,0.75); font-family: var(--mono); font-size: 0.82rem; }
+
+  footer { background: var(--ink); color: rgba(255,255,255,0.75); font-family: var(--mono); font-size: 0.78rem; padding: 1.4rem 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  footer b { color: #fff; font-weight: 500; }
+
+  /* Decision brief */
+  .brief { padding:2rem 0; }
+  .brief-inner { max-width:1120px;margin:0 auto;padding:0 1.5rem; }
+  .brief-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.5rem 1rem; margin-bottom:.8rem; }
+  .brief-head h2 { margin:0; font-family:var(--head); }
+  .brief-status { font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; font-weight:600; color:var(--green); border:1px solid var(--green); border-radius:999px; padding:3px 12px; }
+  .brief-decision { margin:0 0 1.2rem; color:var(--ink); line-height:1.55; }
+  .brief-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .brief-grid > div { background:var(--paper); border:1px solid var(--grid); border-radius:10px; padding:1rem 1.2rem; }
+  .brief-grid .brief-rec { grid-column:1 / -1; border-left:4px solid var(--green); }
+  .brief-grid h3 { margin:0 0 .5rem; font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; color:var(--green); font-family:var(--head); }
+  .brief-grid p, .brief-grid li { margin:0 0 .4rem; font-size:.92rem; line-height:1.5; color:var(--ink); }
+  .brief-grid ul { margin:0; padding-left:1.1rem; }
+  @media (max-width:760px) { .brief-grid { grid-template-columns:1fr; } }
+
+  /* Project 10 theme */
+  :root { --sheet:#F4F5F8; --paper:#FFFFFF; --ink:#111A2E; --ink-2:#47526B; --grid:#D8DCE6;
+          --green:#2F4B8F; --green-dk:#17264D; --green-lt:#E2E8F6; --warn:#B8500A; --warn-lt:#FBEADB; }
+  body { background-image: none; }
+  figure svg { width: 100%; height: auto; display: block; border-bottom: 1px solid var(--grid); }
+  figure svg text { font-family: var(--mono); fill: var(--ink-2); }
+  .fig-scroll { overflow-x: auto; } .fig-scroll svg { min-width: 640px; }
+  .brief .brief-inner { max-width: 1060px; margin: 0 auto; padding-left: 2rem; padding-right: 2rem; }
+  .brief .brief-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 900px) { .brief .brief-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) { .brief .brief-inner { padding-left: 1.1rem; padding-right: 1.1rem; } }
+  h2 + .table-wrap { margin-top: 1.6rem; }
+  .closing .closing-line.dim { color: #9DB2EC; }
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-brand" href="https://jglenn2nd-l-ohist.github.io/Analytics_portfolio/"><span class="name">&larr; Portfolio</span></a>
+  <ul class="nav-links">
+    <li><a href="#question">Question</a></li>
+    <li><a href="#data">Data</a></li>
+    <li><a href="#rule">Rule</a></li>
+    <li><a href="#result">Result</a></li>
+    <li><a href="#families">Families</a></li>
+    <li><a href="#stress">Stress tests</a></li>
+    <li><a href="#limits">Limits</a></li>
+  </ul>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Analytics Portfolio &middot; Project 10 &middot; Signal Reliability Testing &middot; Analysis Dec 2026</div>
+    <h1>Watch. <span class="second">Don't stock up.</span></h1>
+    <p class="hero-sub">Does a spike in consumer complaints warn of a vehicle recall? It does better than chance, but not well enough to buy parts on. About 22 in 100 alerts were followed by a recall within 12 months.</p>
+    <div class="hero-links">
+      <a class="btn btn-solid" href="https://public.tableau.com/views/NHTSAComplaintSpikesEarlyWarningTest/Dashboard1" target="_blank" rel="noopener">Tableau Dashboard</a>
+      <a class="btn" href="Can%20complaint%20spikes%20warn%20of%20a%20recall.pdf" target="_blank" rel="noopener">Executive Briefing (PDF)</a>
+      <a class="btn" href="https://github.com/jglenn2nd-L-ohist/Analytics_portfolio/blob/main/10_nhtsa_early_warning/docs/rules_spec.md" target="_blank" rel="noopener">Rules Spec</a>
+      <a class="btn" href="https://github.com/jglenn2nd-L-ohist/Analytics_portfolio/tree/main/10_nhtsa_early_warning/sql" target="_blank" rel="noopener">SQL Queries</a>
+      <a class="btn" href="https://github.com/jglenn2nd-L-ohist/Analytics_portfolio/tree/main/10_nhtsa_early_warning/python" target="_blank" rel="noopener">Python Scripts</a>
+    </div>
+    <div class="meta-grid">
+      <div class="meta-item"><h4>Data</h4><p>NHTSA complaints and recalls (public)</p></div>
+      <div class="meta-item"><h4>Period</h4><p>Jan 2010 to Oct 2026</p></div>
+      <div class="meta-item"><h4>Scope</h4><p>1,377,067 complaints, 13,713 recall campaigns</p></div>
+      <div class="meta-item"><h4>Stack</h4><p>DuckDB SQL, Python, Tableau</p></div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi warn"><div class="kpi-ref">Holdout lift</div><div class="kpi-num">1.81x</div><div class="kpi-lbl">Recall rate after an alert vs the expected rate. The target was 2.0</div></div>
+      <div class="kpi warn"><div class="kpi-ref">Holdout precision</div><div class="kpi-num">22.1%</div><div class="kpi-lbl">337 of 1,525 alerts were followed by a recall. The target was 30%</div></div>
+      <div class="kpi"><div class="kpi-ref">Median lead time</div><div class="kpi-num">141 days</div><div class="kpi-lbl">From the end of the first alert month to the recall filing, hits only</div></div>
+      <div class="kpi"><div class="kpi-ref">Recalls with a warning</div><div class="kpi-num">5.4%</div><div class="kpi-lbl">Of campaigns since 2020. 20.1% of those with enough complaints to test</div></div>
+    </div>
+  </div>
+</header>
+
+<section class="brief" id="brief" aria-label="Decision brief">
+  <div class="brief-inner">
+    <div class="brief-head"><h2>Decision brief</h2><span class="brief-status">Recommendation only. Not implemented.</span></div>
+    <p class="brief-decision"><strong>Decision.</strong> When complaints on a model and component spike, should a parts manager act or wait?</p>
+    <div class="brief-grid">
+      <div class="brief-rec"><h3>Recommendation</h3><p>Treat a spike as a reason to watch that model, not to buy parts for it. Do not read silence as safety: most recalls had no alert beforehand.</p></div>
+      <div><h3>Metric definitions</h3><ul><li>Alert: an unusually high complaint month for one make, model and component family</li><li>Precision: share of alerts followed by a recall within 12 months</li><li>Lift: that share divided by what the family's base rate predicts</li><li>Lead time: days from the end of the alert month to the recall filing</li></ul></div>
+      <div><h3>Checks run</h3><ul><li>Loaded tables reconcile to the source files</li><li>The evaluation query reproduced the development result exactly before the holdout run</li><li>Dashboard hit counts tie to the analysis: 418 development, 337 holdout</li><li>Eleven alternative settings tested</li></ul></div>
+      <div><h3>Limitations</h3><ul><li>Some spikes may react to recalls already filed</li><li>One recall can cover several models, so intervals may be somewhat narrow</li><li>No cost or stocking data</li></ul></div>
+      <div class="brief-rec"><h3>Next step</h3><p>Before any stocking use, add parts cost data and test whether alerts that follow no recent recall perform differently, on new data.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="question">
+  <div class="wrap">
+    <div class="phase"><span class="cellref">01</span><span class="phase-name">The question</span></div>
+    <h2>Most complaints never become recalls.</h2>
+    <p class="lede">A parts manager sees complaints arrive every month. A few point to a recall that will strain parts supply. The job is telling those apart early enough to matter.</p>
+    <p>An average delay between complaints and recalls would not answer that, because it only looks at cases that ended in a recall. The test here starts from the alert instead: of all the times the rule fired, how often did a recall follow?</p>
+    <p>The pass marks were written down and committed before any result they govern: lift of at least 2.0 with a 95% interval above 1.0, precision of at least 30%, at least 30 alerts, a median lead of at least 90 days and a lower quartile of at least 30.</p>
+  </div>
+</section>
+
+<section id="data">
+  <div class="wrap">
+    <div class="phase"><span class="cellref">02</span><span class="phase-name">Making the two files agree</span></div>
+    <h2>Matching by name would have lost most engine recalls.</h2>
+    <p>Complaints moved to new component labels in 2011 and 2012; recalls kept the old ones. ENGINE has 140 recall campaigns, against 641 for ENGINE AND ENGINE COOLING. A join on the label text would miss roughly 80% of engine recalls, so both tables are mapped into 39 component families first.</p>
+    <p>Make names had their own trap. Mercedes-Benz appears under four spellings. Left unmerged, one of them looks like heavy complaints with almost no recalls, which is exactly the pattern this project tests for.</p>
+  </div>
+</section>
+
+<section id="rule">
+  <div class="wrap">
+    <div class="phase"><span class="cellref">03</span><span class="phase-name">What counts as a spike</span></div>
+    <h2>Unusual for that model, not just busy.</h2>
+    <p>Each month is compared with the same model and component over the previous 12 months. A spike is a count with less than a 0.1% chance of happening under that baseline (Poisson), at least 1.5 times the average, with at least 5 complaints in the previous year. Neighboring spike months are grouped into one alert.</p>
+    <p>The two thresholds were chosen on 2011 to 2018 only (lift 1.91, precision 24.6%, 1,698 alerts). The rule was then run once on 2019 to 2026.</p>
+    <figure>
+      <div class="fig-scroll"><svg viewBox="0 0 920 320" role="img" aria-label="Ford Fusion service brake complaints by month with alerts and recall filings"><line x1="44" x2="906" y1="286.0" y2="286.0" stroke="#E6E9F0"/><text x="36" y="290.0" font-size="12" text-anchor="end">0</text><line x1="44" x2="906" y1="223.1" y2="223.1" stroke="#E6E9F0"/><text x="36" y="227.1" font-size="12" text-anchor="end">30</text><line x1="44" x2="906" y1="160.2" y2="160.2" stroke="#E6E9F0"/><text x="36" y="164.2" font-size="12" text-anchor="end">60</text><line x1="44" x2="906" y1="97.4" y2="97.4" stroke="#E6E9F0"/><text x="36" y="101.4" font-size="12" text-anchor="end">90</text><line x1="44" x2="906" y1="34.5" y2="34.5" stroke="#E6E9F0"/><text x="36" y="38.5" font-size="12" text-anchor="end">120</text><text x="44.0" y="308" font-size="12" text-anchor="middle">2011</text><text x="154.0" y="308" font-size="12" text-anchor="middle">2013</text><text x="264.1" y="308" font-size="12" text-anchor="middle">2015</text><text x="374.1" y="308" font-size="12" text-anchor="middle">2017</text><text x="484.2" y="308" font-size="12" text-anchor="middle">2019</text><line x1="534.6" x2="534.6" y1="24" y2="286" stroke="#B8500A" stroke-width="3" opacity="0.8"><title>Recall filed 2019-12: 19V904000</title></line><text x="594.2" y="308" font-size="12" text-anchor="middle">2021</text><line x1="649.2" x2="649.2" y1="24" y2="286" stroke="#B8500A" stroke-width="3" opacity="0.8"><title>Recall filed 2022-01: 22V011000</title></line><text x="704.3" y="308" font-size="12" text-anchor="middle">2023</text><line x1="713.4" x2="713.4" y1="24" y2="286" stroke="#B8500A" stroke-width="3" opacity="0.8"><title>Recall filed 2023-03: 23V162000</title></line><text x="814.3" y="308" font-size="12" text-anchor="middle">2025</text><polyline points="44.0,286.0 48.6,286.0 53.2,281.8 57.8,283.9 62.3,286.0 66.9,281.8 71.5,283.9 76.1,286.0 80.7,279.7 85.3,283.9 89.9,286.0 94.4,281.8 99.0,281.8 103.6,281.8 108.2,281.8 112.8,283.9 117.4,279.7 121.9,283.9 126.5,283.9 131.1,281.8 135.7,286.0 140.3,286.0 144.9,283.9 149.5,275.5 154.0,281.8 158.6,286.0 163.2,283.9 167.8,279.7 172.4,286.0 177.0,279.7 181.6,279.7 186.1,277.6 190.7,281.8 195.3,281.8 199.9,283.9 204.5,275.5 209.1,279.7 213.6,281.8 218.2,277.6 222.8,283.9 227.4,275.5 232.0,279.7 236.6,271.3 241.2,267.1 245.7,277.6 250.3,269.2 254.9,271.3 259.5,277.6 264.1,269.2 268.7,271.3 273.3,273.4 277.8,279.7 282.4,286.0 287.0,283.9 291.6,279.7 296.2,275.5 300.8,275.5 305.4,273.4 309.9,267.1 314.5,275.5 319.1,267.1 323.7,262.9 328.3,271.3 332.9,269.2 337.4,275.5 342.0,262.9 346.6,271.3 351.2,271.3 355.8,271.3 360.4,252.5 365.0,260.8 369.5,24.0 374.1,95.3 378.7,206.4 383.3,225.2 387.9,239.9 392.5,237.8 397.1,250.4 401.6,250.4 406.2,229.4 410.8,246.2 415.4,233.6 420.0,231.5 424.6,210.5 429.1,218.9 433.7,250.4 438.3,242.0 442.9,235.7 447.5,246.2 452.1,250.4 456.7,258.8 461.2,218.9 465.8,221.0 470.4,212.6 475.0,218.9 479.6,214.7 484.2,221.0 488.8,248.3 493.3,237.8 497.9,256.7 502.5,258.8 507.1,248.3 511.7,246.2 516.3,233.6 520.9,252.5 525.4,244.1 530.0,265.0 534.6,229.4 539.2,212.6 543.8,210.5 548.4,237.8 552.9,269.2 557.5,246.2 562.1,235.7 566.7,227.3 571.3,214.7 575.9,195.9 580.5,237.8 585.0,229.4 589.6,233.6 594.2,225.2 598.8,198.0 603.4,216.8 608.0,214.7 612.6,227.3 617.1,237.8 621.7,237.8 626.3,252.5 630.9,256.7 635.5,256.7 640.1,262.9 644.6,254.6 649.2,250.4 653.8,254.6 658.4,269.2 663.0,252.5 667.6,265.0 672.2,242.0 676.7,256.7 681.3,210.5 685.9,225.2 690.5,235.7 695.1,254.6 699.7,262.9 704.3,235.7 708.8,265.0 713.4,227.3 718.0,99.5 722.6,160.2 727.2,258.8 731.8,235.7 736.4,246.2 740.9,233.6 745.5,246.2 750.1,267.1 754.7,262.9 759.3,262.9 763.9,275.5 768.4,267.1 773.0,271.3 777.6,260.8 782.2,262.9 786.8,265.0 791.4,267.1 796.0,262.9 800.5,269.2 805.1,269.2 809.7,269.2 814.3,279.7 818.9,279.7 823.5,277.6 828.1,281.8 832.6,269.2 837.2,267.1 841.8,271.3 846.4,267.1 851.0,262.9 855.6,269.2 860.1,275.5 864.7,273.4 869.3,281.8 873.9,271.3 878.5,279.7 883.1,273.4 887.7,275.5 892.2,275.5 896.8,271.3 901.4,271.3 906.0,273.4" fill="none" stroke="#2F4B8F" stroke-width="1.8"/><circle cx="369.5" cy="24.0" r="6" fill="#111A2E" stroke="#fff" stroke-width="2"><title>Alert 2016-12: No recall within 12 months</title></circle><circle cx="539.2" cy="212.6" r="6" fill="#111A2E" stroke="#fff" stroke-width="2"><title>Alert 2020-01: No recall within 12 months</title></circle><circle cx="575.9" cy="195.9" r="6" fill="#111A2E" stroke="#fff" stroke-width="2"><title>Alert 2020-09: No recall within 12 months</title></circle><circle cx="681.3" cy="210.5" r="6" fill="#111A2E" stroke="#fff" stroke-width="2"><title>Alert 2022-08: Recall followed within 12 months</title></circle><circle cx="718.0" cy="99.5" r="6" fill="#111A2E" stroke="#fff" stroke-width="2"><title>Alert 2023-04: No recall within 12 months</title></circle></svg></div>
+      <figcaption><strong>Ford Fusion, service brakes.</strong> Line: complaints per month. Dots: alerts. Orange bars: months with a recall filing. Of five alerts, only August 2022 was followed by a recall within 12 months. An alert just after a recall may be owners reacting to it.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="result">
+  <div class="wrap">
+    <div class="phase"><span class="cellref">04</span><span class="phase-name">Holdout, 2019 to 2026</span></div>
+    <h2>A real signal that misses the bar.</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Test, set in advance</th><th>Needed</th><th>Got</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Lift over family base rate</td><td>at least 2.0</td><td>1.81</td><td class="flag">Fail</td></tr>
+          <tr><td>Lower end of 95% lift interval</td><td>above 1.0</td><td>1.63 (interval 1.63 to 1.99)</td><td>Pass</td></tr>
+          <tr><td>Alerts scored</td><td>at least 30</td><td>1,525</td><td>Pass</td></tr>
+          <tr><td>Precision</td><td>at least 30%</td><td>22.1% (19.7% to 24.6%)</td><td class="flag">Fail</td></tr>
+          <tr><td>Median lead time</td><td>at least 90 days</td><td>141 days</td><td>Pass</td></tr>
+          <tr><td>Lower quartile lead time</td><td>at least 30 days</td><td>66 days</td><td>Pass</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note warn"><h3>Verdict: informative, not actionable</h3><p>A spike raises the odds of a recall, but roughly four alerts in five lead nowhere within a year.</p></div>
+    <p><strong>Is a spike better than just watching the busiest models?</strong> Barely, when counted by alert: lift 1.81 for spikes and 1.76 for the models with the most complaints. Counted month by month it is 2.12 against 1.74. That gap has no interval around it, so I do not claim it as a tested difference.</p>
+  </div>
+</section>
+
+<section id="families">
+  <div class="wrap">
+    <div class="phase"><span class="cellref">05</span><span class="phase-name">By component family</span></div>
+    <h2>One family passed, context is needed.</h2>
+    <figure>
+      <div class="fig-scroll"><svg viewBox="0 0 920 544" role="img" aria-label="Lift and 95 percent interval for each component family"><line x1="300.0" x2="300.0" y1="26" y2="520" stroke="#E6E9F0"/><text x="300.0" y="536" font-size="12" text-anchor="middle">0</text><line x1="353.6" x2="353.6" y1="26" y2="520" stroke="#E6E9F0"/><text x="353.6" y="536" font-size="12" text-anchor="middle">1</text><line x1="407.3" x2="407.3" y1="26" y2="520" stroke="#E6E9F0"/><text x="407.3" y="536" font-size="12" text-anchor="middle">2</text><line x1="460.9" x2="460.9" y1="26" y2="520" stroke="#E6E9F0"/><text x="460.9" y="536" font-size="12" text-anchor="middle">3</text><line x1="514.5" x2="514.5" y1="26" y2="520" stroke="#E6E9F0"/><text x="514.5" y="536" font-size="12" text-anchor="middle">4</text><line x1="568.2" x2="568.2" y1="26" y2="520" stroke="#E6E9F0"/><text x="568.2" y="536" font-size="12" text-anchor="middle">5</text><line x1="621.8" x2="621.8" y1="26" y2="520" stroke="#E6E9F0"/><text x="621.8" y="536" font-size="12" text-anchor="middle">6</text><line x1="675.5" x2="675.5" y1="26" y2="520" stroke="#E6E9F0"/><text x="675.5" y="536" font-size="12" text-anchor="middle">7</text><line x1="729.1" x2="729.1" y1="26" y2="520" stroke="#E6E9F0"/><text x="729.1" y="536" font-size="12" text-anchor="middle">8</text><line x1="782.7" x2="782.7" y1="26" y2="520" stroke="#E6E9F0"/><text x="782.7" y="536" font-size="12" text-anchor="middle">9</text><line x1="836.4" x2="836.4" y1="26" y2="520" stroke="#E6E9F0"/><text x="836.4" y="536" font-size="12" text-anchor="middle">10</text><line x1="890.0" x2="890.0" y1="26" y2="520" stroke="#E6E9F0"/><text x="890.0" y="536" font-size="12" text-anchor="middle">11</text><line x1="353.6" x2="353.6" y1="26" y2="520" stroke="#47526B" stroke-width="1.5" stroke-dasharray="5 4"/><text x="349.6" y="16" font-size="12" text-anchor="end">chance = 1.0</text><line x1="407.3" x2="407.3" y1="26" y2="520" stroke="#B8500A" stroke-width="1.5" stroke-dasharray="5 4"/><text x="411.3" y="16" font-size="12" text-anchor="start">target = 2.0</text><text x="288" y="48" font-size="12" text-anchor="end" font-weight="700">All Families (1,525)</text><line x1="387.4" x2="406.7" y1="44" y2="44" stroke="#2F4B8F" stroke-width="3"/><circle cx="397.1" cy="44" r="5" fill="#2F4B8F"><title>ALL FAMILIES: lift 1.81 (1.63 to 1.99)</title></circle><text x="288" y="78" font-size="12" text-anchor="end">Engine (232)</text><line x1="371.9" x2="428.2" y1="74" y2="74" stroke="#2F4B8F" stroke-width="3"/><circle cx="399.2" cy="74" r="5" fill="#2F4B8F"><title>ENGINE: lift 1.85 (1.34 to 2.39)</title></circle><text x="288" y="108" font-size="12" text-anchor="end">Electrical System (201)</text><line x1="382.1" x2="429.8" y1="104" y2="104" stroke="#2F4B8F" stroke-width="3"/><circle cx="405.1" cy="104" r="5" fill="#2F4B8F"><title>ELECTRICAL SYSTEM: lift 1.96 (1.53 to 2.42)</title></circle><text x="288" y="138" font-size="12" text-anchor="end">Power Train (145)</text><line x1="351.0" x2="416.9" y1="134" y2="134" stroke="#9AA2B5" stroke-width="3"/><circle cx="383.1" cy="134" r="5" fill="#9AA2B5"><title>POWER TRAIN: lift 1.55 (0.95 to 2.18)</title></circle><text x="288" y="168" font-size="12" text-anchor="end">Forward Collision Avoidance (127)</text><line x1="360.1" x2="529.6" y1="164" y2="164" stroke="#2F4B8F" stroke-width="3"/><circle cx="438.9" cy="164" r="5" fill="#2F4B8F"><title>FORWARD COLLISION AVOIDANCE: lift 2.59 (1.12 to 4.28)</title></circle><text x="288" y="198" font-size="12" text-anchor="end">Service Brakes (124)</text><line x1="354.2" x2="418.0" y1="194" y2="194" stroke="#2F4B8F" stroke-width="3"/><circle cx="384.7" cy="194" r="5" fill="#2F4B8F"><title>SERVICE BRAKES: lift 1.58 (1.01 to 2.20)</title></circle><text x="288" y="228" font-size="12" text-anchor="end">Fuel (122)</text><line x1="383.1" x2="453.9" y1="224" y2="224" stroke="#B8500A" stroke-width="3"/><circle cx="419.1" cy="224" r="5" fill="#B8500A"><title>FUEL: lift 2.22 (1.55 to 2.87)</title></circle><text x="288" y="258" font-size="12" text-anchor="end">Air Bags (86)</text><line x1="352.6" x2="404.6" y1="254" y2="254" stroke="#9AA2B5" stroke-width="3"/><circle cx="378.3" cy="254" r="5" fill="#9AA2B5"><title>AIR BAGS: lift 1.46 (0.98 to 1.95)</title></circle><text x="288" y="288" font-size="12" text-anchor="end">Steering (83)</text><line x1="349.9" x2="451.8" y1="284" y2="284" stroke="#9AA2B5" stroke-width="3"/><circle cx="396.0" cy="284" r="5" fill="#9AA2B5"><title>STEERING: lift 1.79 (0.93 to 2.83)</title></circle><text x="288" y="318" font-size="12" text-anchor="end">Structure (56)</text><line x1="346.7" x2="491.5" y1="314" y2="314" stroke="#9AA2B5" stroke-width="3"/><circle cx="416.9" cy="314" r="5" fill="#9AA2B5"><title>STRUCTURE: lift 2.18 (0.87 to 3.57)</title></circle><text x="288" y="348" font-size="12" text-anchor="end">Visibility (56)</text><line x1="323.1" x2="404.6" y1="344" y2="344" stroke="#9AA2B5" stroke-width="3"/><circle cx="361.7" cy="344" r="5" fill="#9AA2B5"><title>VISIBILITY: lift 1.15 (0.43 to 1.95)</title></circle><text x="288" y="378" font-size="12" text-anchor="end">Exterior Lighting (50)</text><line x1="383.1" x2="556.9" y1="374" y2="374" stroke="#2F4B8F" stroke-width="3"/><circle cx="463.6" cy="374" r="5" fill="#2F4B8F"><title>EXTERIOR LIGHTING: lift 3.05 (1.55 to 4.79)</title></circle><text x="288" y="408" font-size="12" text-anchor="end">Suspension (50)</text><line x1="366.0" x2="570.3" y1="404" y2="404" stroke="#2F4B8F" stroke-width="3"/><circle cx="458.8" cy="404" r="5" fill="#2F4B8F"><title>SUSPENSION: lift 2.96 (1.23 to 5.04)</title></circle><text x="288" y="438" font-size="12" text-anchor="end">Vehicle Speed Control (43)</text><line x1="300.0" x2="300.0" y1="434" y2="434" stroke="#9AA2B5" stroke-width="3"/><circle cx="300.0" cy="434" r="5" fill="#9AA2B5"><title>VEHICLE SPEED CONTROL: lift 0.00 (0.00 to 0.00)</title></circle><text x="288" y="468" font-size="12" text-anchor="end">Back Over Prevention (39)</text><line x1="364.9" x2="410.0" y1="464" y2="464" stroke="#2F4B8F" stroke-width="3"/><circle cx="389.0" cy="464" r="5" fill="#2F4B8F"><title>BACK OVER PREVENTION: lift 1.66 (1.21 to 2.05)</title></circle><text x="288" y="498" font-size="12" text-anchor="end">Lane Departure (35)</text><line x1="300.0" x2="872.3" y1="494" y2="494" stroke="#9AA2B5" stroke-width="3"/><circle cx="569.8" cy="494" r="5" fill="#9AA2B5"><title>LANE DEPARTURE: lift 5.03 (0.00 to 10.67)</title></circle></svg></div>
+      <figcaption><strong>Lift with 95% interval, alerts in brackets.</strong> Orange: passed every test. Blue: informative, not actionable. Grey: not reliable. Families under 30 alerts are not shown.</figcaption>
+    </figure>
+    <p>Fuel was the only family to pass, with 31.1% precision on 122 alerts. That is only just over the 30% mark, and fuel reached 17.9% in development. With 15 families tested, one narrow pass is not grounds to act.</p>
+  </div>
+</section>
+
+<section id="stress">
+  <div class="wrap">
+    <div class="phase"><span class="cellref">06</span><span class="phase-name">Stress tests</span></div>
+    <h2>The signal holds. The verdict mostly does too.</h2>
+    <p class="lede">Each row changes one setting. The lower end of the lift interval stayed above 1.0 in all eleven changes.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Setting</th><th class="num">Alerts</th><th class="num">Precision</th><th class="num">Lift</th><th>Verdict</th></tr></thead>
+        <tbody>
+<tr class="total"><td>Primary rule</td><td class="num">1,525</td><td class="num">22.1%</td><td class="num">1.81</td><td>Informative but not actionable</td></tr>
+<tr><td>Recall dated by owner notification</td><td class="num">1,525</td><td class="num">30.8%</td><td class="num">2.49</td><td>Actionable</td></tr>
+<tr><td>Only recalls prompted by NHTSA investigators</td><td class="num">1,525</td><td class="num">6.5%</td><td class="num">2.45</td><td>Informative but not actionable</td></tr>
+<tr><td>6-month baseline</td><td class="num">2,225</td><td class="num">16.3%</td><td class="num">1.36</td><td>Informative but not actionable</td></tr>
+<tr><td>24-month baseline</td><td class="num">1,874</td><td class="num">21.8%</td><td class="num">1.81</td><td>Informative but not actionable</td></tr>
+<tr><td>Activity floor of 3</td><td class="num">1,747</td><td class="num">21.1%</td><td class="num">1.98</td><td>Informative but not actionable</td></tr>
+<tr><td>Activity floor of 8</td><td class="num">1,301</td><td class="num">22.6%</td><td class="num">1.67</td><td>Informative but not actionable</td></tr>
+<tr><td>6-month horizon</td><td class="num">1,686</td><td class="num">13.5%</td><td class="num">1.91</td><td>Informative but not actionable</td></tr>
+<tr><td>24-month horizon</td><td class="num">1,203</td><td class="num">34.5%</td><td class="num">1.78</td><td>Informative but not actionable</td></tr>
+<tr><td>1 quiet month ends an alert</td><td class="num">1,664</td><td class="num">23.2%</td><td class="num">1.89</td><td>Informative but not actionable</td></tr>
+<tr><td>3 quiet months end an alert</td><td class="num">1,468</td><td class="num">21.9%</td><td class="num">1.80</td><td>Informative but not actionable</td></tr>
+<tr><td>Make and family, no model</td><td class="num">711</td><td class="num">50.5%</td><td class="num">1.35</td><td>Informative but not actionable</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note"><h3>The one 'Actionable' row is a reaction</h3><p>Dating recalls by owner notification passes every test. Checking why showed that all 179 extra hits had a recall already filed by the end of the first alert month. Those spikes came after the filing, so they read as reactions, not advance warning.</p></div>
+  </div>
+</section>
+
+<section id="dashboard">
+  <div class="wrap">
+    <div class="phase"><span class="cellref">07</span><span class="phase-name">Explore it</span></div>
+    <h2>Check any model yourself.</h2>
+    <p>The <a href="https://public.tableau.com/views/NHTSAComplaintSpikesEarlyWarningTest/Dashboard1" target="_blank" rel="noopener">Tableau dashboard</a> shows complaints, alerts and recall filings for a chosen make, model and component, next to the reliability table.</p>
+    <figure id="shot"><img src="../images/dashboard.png" alt="Tableau dashboard showing complaints, alerts, recall filings and the reliability table" onerror="document.getElementById('shot').remove()"><figcaption>The published dashboard.</figcaption></figure>
+    <div class="note warn"><h3>AI disclosure</h3><p>The SQL, Python, Tableau dashboard and this write-up were produced with AI assistance (Claude). The AI did not work autonomously: it was used for expedience, while I directed the project, ran the analysis queries, reviewed the results and committed the work.</p></div>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="wrap">
+    <div class="phase"><span class="cellref">08</span><span class="phase-name">What this can't say</span></div>
+    <h2>The answer has edges.</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Limitation</th><th>Effect on the findings</th></tr></thead>
+        <tbody>
+          <tr><td>Some spikes may be reactions to recalls already filed</td><td>Those alerts can count as hits if a later recall follows, without being an early warning of the first one</td></tr>
+          <tr><td>One recall campaign can cover several models</td><td>Model-level results are not fully independent, so intervals may be somewhat narrow</td></tr>
+          <tr><td>Lead time is measured on hits only, within 12 months</td><td>It cannot exceed a year and says nothing about missed recalls</td></tr>
+          <tr><td>Old engine labels reappear in complaints from 2022 to 2025</td><td>Cause unknown. NHTSA may also have relabeled records after the fact</td></tr>
+          <tr><td>No cost, stock or order data</td><td>The test cannot price a false alarm or a missed recall</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="closing">
+  <div class="wrap">
+    <div class="closing-line">The signal is real.</div>
+    <div class="closing-line dim">It is not enough to act on.</div>
+    <p>The central finding of the NHTSA Complaint Surge Early-Warning Test.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span><b>Complaint Spikes and Recalls</b>&nbsp;&nbsp;J. Glenn &middot; Project 10 &middot; Dec 2026</span>
+    <span>DuckDB SQL, Python, Tableau</span>
+  </div>
+</footer>
+
+</body>
+</html>
