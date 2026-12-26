@@ -175,7 +175,7 @@ The analysis window is 2010 to October 2026, set by the start of the recalls fil
 |---|---|---|
 | Early-warning dashboard | Tableau Public view of complaint curves with alerts and recall filings marked, filtered by make, model and component. Data: [`q5_tableau_export.sql`](sql/q5_tableau_export.sql). | [Live on Tableau Public](https://public.tableau.com/views/NHTSAComplaintSpikesEarlyWarningTest/Dashboard1) |
 | One-page brief | Reliability by subsystem with a plain-language recommendation for a parts manager. | [PDF](deliverables/Can%20complaint%20spikes%20warn%20of%20a%20recall.pdf) |
-| Case study | Project write-up. | Not started |
+| Case study | Project write-up. | [View](https://jglenn2nd-l-ohist.github.io/Analytics_portfolio/10_nhtsa_early_warning/deliverables/nhtsa_early_warning_case_study.html) |
 
 ---
 
@@ -198,7 +198,7 @@ The analysis window is 2010 to October 2026, set by the start of the recalls fil
   docs/data_dictionary/   NHTSA field layouts (CMPL.txt, RCL.txt)
   sql/               question-mapped queries (q1_, q2_, ...)
   python/            bootstrap intervals, section 8 tiers, dashboard table
-  images/            dashboard screenshot and charts
+  images/            dashboard screenshot
   deliverables/      one-page brief, case study
 ```
 
@@ -238,4 +238,4 @@ Q1 loads the raw files from `data/raw/`. Q2 builds the `label_crosswalk` and `un
 
 ## Status
 
-Analysis complete as of 2026-12-22 (Q1 to Q6 and the sensitivity runs). [Tableau dashboard](https://public.tableau.com/views/NHTSAComplaintSpikesEarlyWarningTest/Dashboard1) published 2026-12-25. [One-page brief](deliverables/Can%20complaint%20spikes%20warn%20of%20a%20recall.pdf) added 2026-12-25. Next: case study.
+Project complete. Analysis finished 2026-12-22 (Q1 to Q6 and the sensitivity runs). [Tableau dashboard](https://public.tableau.com/views/NHTSAComplaintSpikesEarlyWarningTest/Dashboard1) published 2026-12-25. [One-page brief](deliverables/Can%20complaint%20spikes%20warn%20of%20a%20recall.pdf) added 2026-12-25. [Case study](https://jglenn2nd-l-ohist.github.io/Analytics_portfolio/10_nhtsa_early_warning/deliverables/nhtsa_early_warning_case_study.html) added 2026-12-25.
