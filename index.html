@@ -133,12 +133,12 @@
 
   .metrics-strip {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     background: var(--bg3);
     border-bottom: 1px solid var(--border);
   }
   .metric {
-    padding: 24px 20px;
+    padding: 24px 14px;
     border-right: 1px solid var(--border);
     display: flex;
     flex-direction: column;
@@ -147,7 +147,8 @@
   .metric:last-child { border-right: none; }
   .metric-num {
     font-family: 'EB Garamond', serif;
-    font-size: 2rem;
+    font-size: 1.65rem;
+    white-space: nowrap;
     font-weight: 700;
     color: var(--accent3);
     line-height: 1;
@@ -439,11 +440,15 @@
   .fade { opacity: 0; transform: translateY(16px); transition: opacity 0.6s ease, transform 0.6s ease; }
   .fade.on { opacity: 1; transform: translateY(0); }
 
+  @media (max-width: 1140px) {
+    .metrics-strip { grid-template-columns: repeat(3, 1fr); }
+    .metric:nth-child(n+4) { border-top: 1px solid var(--border); }
+  }
   @media (max-width: 960px) {
     .featured-grid { grid-template-columns: 1fr 1fr; }
     .standard-grid { grid-template-columns: repeat(3, 1fr); }
     .metrics-strip { grid-template-columns: repeat(3, 1fr); }
-    .metric:nth-child(4), .metric:nth-child(5) { border-top: 1px solid var(--border); }
+    .metric:nth-child(n+4) { border-top: 1px solid var(--border); }
   }
   @media (max-width: 680px) {
     header { grid-template-columns: 1fr; }
@@ -451,6 +456,7 @@
     .featured-grid { grid-template-columns: 1fr; }
     .standard-grid { grid-template-columns: 1fr; }
     .metrics-strip { grid-template-columns: repeat(2, 1fr); }
+    .metric:nth-child(n+3) { border-top: 1px solid var(--border); }
     .bio-section { grid-template-columns: 1fr; }
   }
 </style>
@@ -497,6 +503,10 @@
     <div class="metric">
       <span class="metric-num">$500K+</span>
       <span class="metric-label">Annual revenue in a company territory I managed, built from zero, sustained 4+ years</span>
+    </div>
+    <div class="metric">
+      <span class="metric-num">1.81×</span>
+      <span class="metric-label">Recall rate after a complaint spike vs. expected: a real signal, below the 2.0 bar set in advance (NHTSA study)</span>
     </div>
     <div class="metric">
       <span class="metric-num">4.30 → 1.93</span>
@@ -550,7 +560,7 @@
 
   <div class="projects-section">
     <span class="section-label">&lt;/PROJECTS&gt;</span>
-    <h2 class="section-title">12 End-to-End Analyses</h2>
+    <h2 class="section-title">13 End-to-End Analyses</h2>
     <p class="section-sub">Retail · Automotive · Telecom · Healthcare · Marketing · Operations · Public Safety · Customer Analytics · Sales Compensation. Every project starts with a business question and states what the data can and cannot support.</p>
 
     <div class="pill-legend">
@@ -592,16 +602,16 @@
         <span class="card-arrow">→</span>
       </a>
 
-      <a class="project-card featured fade" href="https://jglenn2nd-l-ohist.github.io/Analytics_portfolio/09_quota_model/deliverables/quota_model_case_study.html" target="_blank" rel="noopener">
-        <img class="card-thumb" src="thumbs/commission.png" alt="Flat vs indexed commission payout rate, 2021 to 2025" loading="lazy">
-        <span class="pill pill-synthetic">Synthetic data</span>
-        <span class="card-title">Territory Quota &amp; Commission Model</span>
-        <span class="card-outcome">1,200 rep-months · $5.5M excess payout vs. benchmark · 27% of commissions paid</span>
-        <span class="card-type">Synthetic case study. Does a flat-tier commission structure pay out more than it should? An Excel model of 4 regions and 1,200 simulated rep-months says it does: the payout rate rose from 40.6% to 52.0% of margin and passed the 45% warning line in 2023. Three plans compared. Indexing the tier edges to growth holds the rate near 40% and shows modeled savings of about $3.1M, before behavioral effects. Every total is tied out on a Checks tab.</span>
+      <a class="project-card featured fade" href="https://jglenn2nd-l-ohist.github.io/Analytics_portfolio/10_nhtsa_early_warning/deliverables/nhtsa_early_warning_case_study.html" target="_blank" rel="noopener">
+        <img class="card-thumb" src="thumbs/nhtsa.png" alt="Ford Fusion brake complaints by month, with spike alerts and recall filings marked" loading="lazy">
+        <span class="pill pill-public">Public data</span>
+        <span class="card-title">Vehicle Complaint Spikes as a Recall Warning</span>
+        <span class="card-outcome">1.38M complaints · 13,713 recall campaigns · 22% of alerts followed by a recall</span>
+        <span class="card-type">Should a parts manager act when complaints spike? A spike rule tuned on 2011 to 2018 and tested once on 2019 to 2026, against pass marks set in advance. Recalls followed at 1.81 times the expected rate: a real signal, but short of the 2.0 and 30% precision bars. The advice: watch, don't stock up.</span>
         <div class="card-tools">
-          <span class="tool-tag">Excel</span>
-          <span class="tool-tag">SQL Server</span>
+          <span class="tool-tag">DuckDB SQL</span>
           <span class="tool-tag">Python</span>
+          <span class="tool-tag">Tableau</span>
         </div>
         <span class="card-arrow">→</span>
       </a>
@@ -665,6 +675,13 @@
 
     <div class="standard-label">Project Library</div>
     <div class="lib-list">
+      <a class="lib-row fade" href="https://jglenn2nd-l-ohist.github.io/Analytics_portfolio/09_quota_model/deliverables/quota_model_case_study.html" target="_blank" rel="noopener">
+        <span class="pill pill-synthetic">Synthetic data</span>
+        <span class="lib-main"><span class="lib-title">Territory Quota &amp; Commission Model</span><span class="lib-out">Flat tiers paid about $5.5M more than a marginal structure would have, 2021 to 2025</span></span>
+        <span class="lib-tools">Excel · SQL Server · Python</span>
+        <span class="lib-arrow">→</span>
+      </a>
+
       <a class="lib-row fade" href="https://jglenn2nd-l-ohist.github.io/Analytics_portfolio/06_atlanta_cc/deliverables/atlanta_cc_case_study.html" target="_blank" rel="noopener">
         <span class="pill pill-public">Public data</span>
         <span class="lib-main"><span class="lib-title">Safe Haven or Wild West: Atlanta 4 Years After Constitutional Carry</span><span class="lib-out">219,787 records · firearm homicides fell 39% as reported incidents rose 24%</span></span>

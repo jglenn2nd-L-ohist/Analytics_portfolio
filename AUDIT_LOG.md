@@ -18,8 +18,8 @@ Audit of every claim on the portfolio against the underlying data, 2026-11-03. E
 ## Added
 - Decision brief on Olist, Used-Car and Commission pages.
 - Card thumbnails in `thumbs/`.
+- 2026-12-25: `10_nhtsa_early_warning/` added to the homepage (featured), after the development result was reproduced and the dashboard hit counts tied to the analysis. Commission moved to the project library.
 
 ## Open
 - Tableau dashboards, PPT and PDF exports still carry pre-audit numbers (Global Superstore Central +50%, LTV Aug 2011 cohort, Telecom 89%, "Pre-registered" label).
 - Resumes and talking points may cite corrected-away figures.
-- `10_nhtsa_early_warning/` is kept off the homepage until validated.
